@@ -25,9 +25,17 @@ MAT = {
     "gold": [222, 166, 42, 255],
 }
 
+_part_counter = 0
+
 def add(mesh, name, color):
+    global _part_counter
+    _part_counter += 1
     mesh.visual.face_colors = np.tile(np.array(MAT[color], dtype=np.uint8), (len(mesh.faces), 1))
-    scene.add_geometry(mesh, node_name=name, geom_name=name)
+    mesh.metadata["part_type"] = name
+    # Every physical piece must have its own unique scene-graph node.
+    # Reusing node names causes repeated LEGO parts to overwrite/collide.
+    unique_name = f"{name}__{_part_counter:04d}"
+    scene.add_geometry(mesh, node_name=unique_name, geom_name=unique_name)
 
 def box(name, center, size, color, bevel=0):
     m = trimesh.creation.box(extents=size)
