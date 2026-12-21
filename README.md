@@ -1,17 +1,25 @@
-# CAR-001 — LEGO Technic-inspired Blender test
+# CAR-001 — Vehicle Model Only
 
-This repository contains the first isolated 3D vehicle test.
+This repository is dedicated to creating the CAR-001 vehicle model only.
 
-## What it builds
-- Blue LEGO-Technic-inspired sports car with chassis, beam details, four wheels, body panels and rear wing.
-- Straight test road with lane markings.
-- Side-tracking camera, slightly above the car, moving parallel with it from left to right.
-- 60-frame animation at 30 FPS (2 seconds).
+## Included
+- Blue LEGO-Technic-inspired car body and chassis
+- Four tires, rims and hubs
+- Technic-style structural beams and pin details
+- Cockpit, glass, lights, bumpers and rear wing
+- A temporary camera and lights are used only to make the preview PNG; they are removed before saving the clean .blend vehicle asset.
+
+## Not included
+- No road or track
+- No vehicle driving animation
+- No video editing or audio
+- No final video camera system
 
 ## Run
-Open Actions → CAR-001 Blender CPU Test → Run workflow.
+Open Actions → CAR-001 Vehicle Model Only → Run workflow.
 
-The workflow installs Blender and FFmpeg on a GitHub-hosted CPU runner, builds the scene, renders a PNG and 60 frames, encodes an MP4, and uploads the outputs as an artifact.
+The GitHub CPU runner creates:
+- output/CAR-001.blend
+- output/CAR-001-preview.png
 
-## Important
-This is a procedural first prototype, not an imported official LEGO parts model. The GitHub runner uses CPU rendering; render speed depends on runner load and scene complexity. The workflow reports PASS only after the .blend, PNG and MP4 files are verified.
+The workflow checks that both files exist before reporting PASS.
