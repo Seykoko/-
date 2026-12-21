@@ -95,7 +95,7 @@ for y in (-0.62,0.62):
     cube("Rear wing support", (-1.78,y,1.55), (0.11,0.11,0.48), black, 0.02)
 cube("Rear wing", (-1.78,0,1.80), (0.58,1.80,0.11), black, 0.035)
 
-# Preview-only studio camera and lights; no road or scene assets are created.
+# Temporary studio camera and lights are used only to make the preview image.
 scene = bpy.context.scene
 scene.world.use_nodes = True
 scene.world.node_tree.nodes["Background"].inputs[0].default_value = (0.20,0.23,0.29,1)
@@ -116,8 +116,11 @@ cam.data.lens = 55
 cam.rotation_euler = (Vector((0,0,1.0)) - cam.location).to_track_quat("-Z","Y").to_euler()
 scene.camera = cam
 
-scene.render.engine = "BLENDER_EEVEE"
-scene.eevee.taa_render_samples = 24
+# Cycles CPU avoids EEVEE's OpenGL/EGL dependency on headless GitHub runners.
+scene.render.engine = "CYCLES"
+scene.cycles.device = "CPU"
+scene.cycles.samples = 16
+scene.cycles.use_denoising = True
 scene.render.resolution_x, scene.render.resolution_y = 1000, 700
 scene.render.resolution_percentage = 100
 scene.render.image_settings.file_format = "PNG"
