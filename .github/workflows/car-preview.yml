@@ -1,0 +1,46 @@
+name: CAR-001 Blender CPU Test
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - "scripts/build_car.py"
+      - ".github/workflows/car-preview.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  build-car:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Install Blender and FFmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender ffmpeg
+      - name: Build and render CAR-001
+        run: |
+          mkdir -p output
+          blender --background --factory-startup --python scripts/build_car.py
+      - name: Encode 60-frame MP4
+        run: |
+          ffmpeg -y -framerate 30 -i output/frames/frame_%04d.png \
+            -c:v libx264 -pix_fmt yuv420p -crf 20 -movflags +faststart \
+            output/CAR-001-preview.mp4
+      - name: Verify outputs
+        run: |
+          test -s output/CAR-001.blend
+          test -s output/preview.png
+          test -s output/CAR-001-preview.mp4
+          ffprobe -v error -show_entries format=duration -of default=nw=1 output/CAR-001-preview.mp4
+          echo "PASS: CAR-001 blend, preview PNG, and MP4 exist."
+      - name: Upload preview artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: CAR-001-blender-preview
+          path: output/
+          if-no-files-found: error
+          retention-days: 7
