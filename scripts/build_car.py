@@ -1,4 +1,5 @@
 import bpy, math, os
+from mathutils import Vector
 
 OUT = os.path.abspath("output")
 os.makedirs(OUT, exist_ok=True)
@@ -94,7 +95,7 @@ for y in (-0.62,0.62):
     cube("Rear wing support", (-1.78,y,1.55), (0.11,0.11,0.48), black, 0.02)
 cube("Rear wing", (-1.78,0,1.80), (0.58,1.80,0.11), black, 0.035)
 
-# Temporary studio setup for a preview render; no road or environment model
+# Preview-only studio camera and lights; no road or scene assets are created.
 scene = bpy.context.scene
 scene.world.use_nodes = True
 scene.world.node_tree.nodes["Background"].inputs[0].default_value = (0.20,0.23,0.29,1)
@@ -112,9 +113,7 @@ bpy.ops.object.camera_add(location=(6,-9,4.0))
 cam = bpy.context.object
 cam.name = "Temporary preview camera"
 cam.data.lens = 55
-target = (0,0,1.0)
-direction = (bpy.mathutils.Vector(target) - cam.location).to_track_quat("-Z","Y")
-cam.rotation_euler = direction.to_euler()
+cam.rotation_euler = (Vector((0,0,1.0)) - cam.location).to_track_quat("-Z","Y").to_euler()
 scene.camera = cam
 
 scene.render.engine = "BLENDER_EEVEE"
@@ -126,7 +125,7 @@ scene.render.filepath = os.path.join(OUT, "CAR-001-preview.png")
 scene.frame_set(1)
 bpy.ops.render.render(write_still=True)
 
-# Keep the saved vehicle asset clean: remove preview-only camera and lights.
+# Remove preview-only objects so the saved .blend contains the car model only.
 bpy.data.objects.remove(cam, do_unlink=True)
 bpy.data.objects.remove(key, do_unlink=True)
 bpy.data.objects.remove(fill, do_unlink=True)
